@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.aimitragujaratiblogdebug.maapmitra",
+      "sha256_cert_fingerprints": ["42:21:0C:6A:8A:BF:BA:24:2A:11:5B:0E:AD:AF:F2:33:C7:A2:EA:9B:D7:11:22:A0:85:49:C8:CF:98:AE:5C:24"]
+    }
+  }
+]

@@ -51,6 +51,7 @@ body {
   padding: 18px; box-shadow: var(--shadow); font: inherit; color: inherit; width: 100%; position: relative;
 }
 .card:active { transform: scale(.985); }
+a.card { text-decoration: none; }
 .card.primary { background: linear-gradient(135deg, #0f766e, #14b8a6); color: #fff; padding: 26px 18px; }
 .card.disabled-look { filter: grayscale(.7); opacity: .8; }
 .card-icon {

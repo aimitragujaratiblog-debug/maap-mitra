@@ -90,6 +90,8 @@ const STR = {
     refPoints: 'રેફરન્સ બિંદુ',
     photoWarn: 'ધ્યાન: વસ્તુ અને રેફરન્સ એક જ સપાટી પર હોવા જોઈએ અને ફોટો સીધો ઉપરથી પાડેલો હોવો જોઈએ.',
     photoLoadError: 'ફોટો ખૂલ્યો નહીં. બીજો ફોટો પસંદ કરો.',
+    apkTitle: 'Android App ડાઉનલોડ કરો',
+    apkDesc: 'ફોનમાં app તરીકે ઇન્સ્ટોલ કરો (APK, 3.7 MB)',
     tipsTitle: '💡 સાચું માપ લેવા માટે ટિપ્સ',
     tips: [
       'સારા અજવાળામાં માપો.',
@@ -191,6 +193,8 @@ const STR = {
     refPoints: 'Reference points',
     photoWarn: 'Note: the object and the reference must be on the same surface, and the photo must be taken straight from above.',
     photoLoadError: 'Could not open the photo. Choose another one.',
+    apkTitle: 'Download the Android app',
+    apkDesc: 'Install it on your phone as an app (APK, 3.7 MB)',
     tipsTitle: '💡 Tips for accurate measuring',
     tips: [
       'Measure in good light.',

@@ -468,6 +468,11 @@ $('#in-hist-photo').addEventListener('change', async e => {
 $('#btn-history').addEventListener('click', () => show('history'));
 
 // ================= શરૂઆત =================
+// App (APK) ની અંદર કે install કરેલી app માં "ડાઉનલોડ" બટન ન બતાવો
+const inApp = new URLSearchParams(location.search).get('source') === 'app'
+  || document.referrer.startsWith('android-app://')
+  || window.matchMedia('(display-mode: standalone)').matches;
+if (/Android/i.test(navigator.userAgent) && !inApp) $('#apk-link').classList.remove('hidden');
 renderStatic();
 checkAR().then(state => {
   arState = state;

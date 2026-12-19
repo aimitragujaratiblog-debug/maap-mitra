@@ -1,5 +1,5 @@
 // Offline ચલાવવા માટે (PWA). નવું version મૂકો ત્યારે CACHE નું નામ બદલો.
-const CACHE = 'maap-mitra-v2';
+const CACHE = 'maap-mitra-v3';
 const ASSETS = [
   './', 'index.html', 'css/style.css', 'manifest.webmanifest',
   'js/app.js', 'js/ar.js', 'js/photo.js', 'js/i18n.js', 'js/units.js', 'js/geometry.js',
@@ -22,7 +22,8 @@ self.addEventListener('activate', e => {
 // પહેલા internet પરથી નવી ફાઇલ લાવો (જેથી સુધારા તરત મળે); internet ન હોય તો cache માંથી
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.endsWith('.apk')) return;
   e.respondWith(
     fetch(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
