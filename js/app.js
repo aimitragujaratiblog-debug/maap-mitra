@@ -151,7 +151,7 @@ async function startAR() {
   setOverlayRoot(overlay);
   try {
     if (!arModule) arModule = await import('./ar.js');
-    ar = new arModule.ARMeasure({ overlay, onChange: updateAROverlay, onEnd: onAREnd, formatLen: L, formatArea: A });
+    ar = new arModule.ARMeasure({ overlay, onChange: updateAROverlay, onEnd: onAREnd, onNotice: onARNotice, formatLen: L, formatArea: A });
     updateAROverlay(ar.summary());
     await ar.start();
   } catch (err) {
@@ -180,11 +180,12 @@ function updateAROverlay(s) {
     sub = `${t('perimeter')}: ${L(s.total)}`;
     hint = t('closedHint');
   } else if (s.count === 0) {
-    hint = s.tracking ? t('readyHint') : t('scanHint');
+    hint = s.pending ? t('waitHint') : s.tracking ? t('readyHint') : t('scanHint');
   } else {
     main = s.live != null ? L(s.live) : L(s.lastSeg);
     if (s.count >= 2) sub = `${t('total')}: ${L(s.total)}`;
-    if (!s.tracking) hint = t('lostHint');
+    if (s.pending) hint = t('waitHint');
+    else if (!s.tracking) hint = t('lostHint');
     else if (s.snap) hint = t('snapHint');
     else if (s.count === 1) hint = t('nextHint');
     else if (s.count >= 3) hint = t('closeHint');
@@ -194,7 +195,11 @@ function updateAROverlay(s) {
   $('#ar-sub').textContent = sub;
   $('#ar-hint').textContent = hint;
   $('#ar-unit').textContent = unitLabel(s.closed ? settings.areaUnit : settings.lenUnit);
-  $('#ar-add').disabled = !s.tracking || s.closed;
+  // ＋ બટન ક્યારેય disable ન કરો: નહીં તો દબાવતી વખતે બંધ થઈ જાય અને ટેપ ખોવાઈ જાય
+  const add = $('#ar-add');
+  add.disabled = false;
+  add.classList.toggle('waiting', !s.tracking || s.pending);
+  add.classList.toggle('done', s.closed);
   $('#ar-undo').disabled = s.count === 0;
   $('#ar-clear').disabled = s.count === 0;
   $('#ar-close').disabled = s.closed || s.count < 3;
@@ -203,10 +208,24 @@ function updateAROverlay(s) {
 
 $('#btn-ar').addEventListener('click', startAR);
 $('#ar-exit').addEventListener('click', () => ar && ar.end());
-$('#ar-add').addEventListener('click', () => {
+function onARNotice(kind) {
+  if (kind === 'notracking') toast(t('scanHint'));
+}
+
+// 'click' ને બદલે 'pointerdown': આંગળી અડે કે તરત બિંદુ મુકાય
+$('#ar-add').addEventListener('pointerdown', e => {
+  e.preventDefault();
   if (!ar) return;
-  if (ar.addPoint() === 'notracking') toast(t('scanHint'));
+  const btn = e.currentTarget;
+  btn.classList.remove('pressed');
+  void btn.offsetWidth;
+  btn.classList.add('pressed');
+  const wasClosed = ar.closed;
+  const r = ar.addPoint();
+  if (wasClosed) toast(t('closedHint'));
+  else if (r === 'same') toast(t('sameHint'));
 });
+$('#ar-add').addEventListener('click', e => e.preventDefault());
 $('#ar-undo').addEventListener('click', () => ar && ar.undo());
 $('#ar-clear').addEventListener('click', () => ar && ar.clear());
 $('#ar-close').addEventListener('click', () => ar && ar.closeShape());

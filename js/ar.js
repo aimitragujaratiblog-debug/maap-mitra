@@ -6,6 +6,8 @@ import { planeBasis, polygonArea3D } from './geometry.js';
 const UP = new THREE.Vector3(0, 1, 0);
 const ACCENT = 0x2dd4bf;
 const LABEL_W = 320, LABEL_H = 96;
+const HIT_GRACE_MS = 700;  // સપાટી આટલો સમય ખોવાય તો પણ છેલ્લી જગ્યા વાપરો
+const PENDING_MS = 2000;   // સપાટી ન હોય ત્યારે ＋ દબાવો તો આટલી રાહ જુઓ
 
 function placeSegment(mesh, a, b, radius = 0.0025) {
   const d = new THREE.Vector3().subVectors(b, a);
@@ -48,8 +50,14 @@ class Label {
 }
 
 export class ARMeasure {
-  constructor({ overlay, onChange, onEnd, formatLen, formatArea }) {
-    Object.assign(this, { overlay, onChange, onEnd, formatLen, formatArea });
+  constructor({ overlay, onChange, onEnd, onNotice, formatLen, formatArea }) {
+    Object.assign(this, { overlay, onChange, onEnd, onNotice, formatLen, formatArea });
+    this._tmpMat = new THREE.Matrix4();
+    this._rawPos = new THREE.Vector3();
+    this._smoothPos = new THREE.Vector3();
+    this._hasHit = false;
+    this._lastHitAt = 0;
+    this._pendingAt = 0;
     this.points = [];
     this.closed = false;
     this.tracking = false;
@@ -138,11 +146,21 @@ export class ARMeasure {
       const hits = frame.getHitTestResults(this.hitSource);
       if (hits.length) hp = hits[0].getPose(this.refSpace);
     }
-    this.tracking = !!hp;
+    const now = performance.now();
     if (hp) {
-      this.reticle.matrix.fromArray(hp.transform.matrix);
-      this.hitPos.setFromMatrixPosition(this.reticle.matrix);
+      this._tmpMat.fromArray(hp.transform.matrix);
+      this._rawPos.setFromMatrixPosition(this._tmpMat);
+      // નિશાન ધ્રૂજે નહીં એ માટે નાની હલચલ સરખી કરો (smoothing); મોટી હલચલમાં સીધું ખસે
+      if (this._hasHit && this._rawPos.distanceTo(this._smoothPos) < 0.05) this._smoothPos.lerp(this._rawPos, 0.45);
+      else this._smoothPos.copy(this._rawPos);
+      this._tmpMat.setPosition(this._smoothPos);
+      this.reticle.matrix.copy(this._tmpMat);
+      this._hasHit = true;
+      this._lastHitAt = now;
     }
+    // સપાટી થોડી ક્ષણ માટે ખોવાય (એક-બે frame) તો છેલ્લી જગ્યા યાદ રાખો
+    this.tracking = this._hasHit && now - this._lastHitAt < HIT_GRACE_MS;
+    if (this.tracking) this.hitPos.copy(this._smoothPos);
 
     const P = this.points, n = P.length;
     // પહેલા બિંદુની નજીક (4 સેમી) આવો તો ત્યાં ચોંટી જાય, જેથી આકાર બંધ થાય
@@ -153,6 +171,12 @@ export class ARMeasure {
       this.reticle.matrix.setPosition(P[0]);
     }
     this.reticle.visible = this.tracking && !this.closed;
+
+    // સપાટી ન હતી ત્યારે ＋ દબાવ્યું હોય, તો સપાટી મળતાં જ બિંદુ મૂકો
+    if (this._pendingAt) {
+      if (this.tracking) { this._pendingAt = 0; this.addPoint(); }
+      else if (now - this._pendingAt > PENDING_MS) { this._pendingAt = 0; if (this.onNotice) this.onNotice('notracking'); }
+    }
 
     if (this.tracking && !this.closed && n > 0) {
       placeSegment(this.preview, P[n - 1], this.hitPos, 0.002);
@@ -244,7 +268,7 @@ export class ARMeasure {
     const segs = this._segs();
     const live = this.tracking && !this.closed && n > 0 ? this.points[n - 1].distanceTo(this.hitPos) : null;
     return {
-      count: n, closed: this.closed, tracking: this.tracking, snap: this.snap, live,
+      count: n, closed: this.closed, tracking: this.tracking, snap: this.snap, live, pending: !!this._pendingAt,
       segs, total: segs.reduce((a, b) => a + b, 0), lastSeg: segs.length ? segs[segs.length - 1] : null,
       area: this.area()
     };
@@ -252,13 +276,13 @@ export class ARMeasure {
 
   _emit(force = false) {
     const s = this.summary();
-    const key = `${s.count}|${s.closed}|${s.tracking}|${s.snap}|${s.live == null ? '-' : Math.round(s.live * 1000)}`;
+    const key = `${s.count}|${s.closed}|${s.tracking}|${s.snap}|${s.pending}|${s.live == null ? '-' : Math.round(s.live * 1000)}`;
     if (force || key !== this._lastKey) { this._lastKey = key; this.onChange && this.onChange(s); }
   }
 
   addPoint() {
     if (this.closed) return 'closed';
-    if (!this.tracking) return 'notracking';
+    if (!this.tracking) { this._pendingAt = performance.now(); return 'pending'; }
     if (this.snap) { this.closeShape(); return 'closed'; }
     const last = this.points[this.points.length - 1];
     if (last && last.distanceTo(this.hitPos) < 0.005) return 'same';
