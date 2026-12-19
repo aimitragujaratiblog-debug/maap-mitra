@@ -22,11 +22,13 @@
             android:name="asset_statements"
             android:resource="@string/asset_statements" />
 
+        <!-- પારદર્શક activity પર screenOrientation ન મૂકવું: અમુક Android માં તરત crash થાય છે.
+             Portrait તાળું નીચેના SCREEN_ORIENTATION metadata થી Chrome ને મળે છે. -->
         <activity
-            android:name="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:name=".MainActivity"
+            android:alwaysRetainTaskState="true"
             android:exported="true"
-            android:label="@string/app_name"
-            android:screenOrientation="portrait">
+            android:label="@string/app_name">
             <meta-data
                 android:name="android.support.customtabs.trusted.DEFAULT_URL"
                 android:value="@string/launch_url" />
@@ -57,6 +59,11 @@
                     android:pathPrefix="/maap-mitra" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".ErrorActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar" />
 
         <service
             android:name="com.google.androidbrowserhelper.trusted.DelegationService"
