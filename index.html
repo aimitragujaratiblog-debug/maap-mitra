@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="description" content="કેમેરા કે ફોટાથી કોઈ પણ વસ્તુની લંબાઈ, ઘેરાવો અને ક્ષેત્રફળ માપો">
+<title>માપ મિત્ર</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ================= HOME ================= -->
+<section id="screen-home" class="screen active">
+  <header class="topbar">
+    <div class="brand">
+      <img class="logo" src="icons/icon-192.png" alt="">
+      <div>
+        <h1 data-i18n="appName"></h1>
+        <p data-i18n="tagline"></p>
+      </div>
+    </div>
+    <button id="btn-settings" class="icon-btn" type="button" aria-label="Settings">⚙️</button>
+  </header>
+  <main class="home">
+    <button id="btn-ar" class="card primary" type="button">
+      <span class="card-icon">📷</span>
+      <span class="card-text"><b data-i18n="arStart"></b><small data-i18n="arDesc"></small></span>
+    </button>
+    <div id="ar-status" class="notice hidden"></div>
+
+    <button id="btn-photo" class="card" type="button">
+      <span class="card-icon">🖼️</span>
+      <span class="card-text"><b data-i18n="photoStart"></b><small data-i18n="photoDesc"></small></span>
+    </button>
+
+    <button id="btn-history" class="card" type="button">
+      <span class="card-icon">🕘</span>
+      <span class="card-text"><b data-i18n="history"></b><small data-i18n="historyDesc"></small></span>
+      <span id="history-count" class="badge hidden"></span>
+    </button>
+
+    <details class="tips">
+      <summary data-i18n="tipsTitle"></summary>
+      <ul id="tips-list"></ul>
+    </details>
+  </main>
+</section>
+
+<!-- ================= PHOTO ================= -->
+<section id="screen-photo" class="screen">
+  <header class="topbar">
+    <button class="icon-btn" type="button" data-back aria-label="Back">←</button>
+    <h2 data-i18n="photoStart"></h2>
+    <span class="spacer"></span>
+  </header>
+
+  <div id="photo-pick" class="photo-pick">
+    <div class="pick-art" aria-hidden="true">
+      <div class="pick-card">ATM</div>
+      <div class="pick-obj"></div>
+    </div>
+    <p class="notice ok" data-i18n="photoTip"></p>
+    <label class="btn pri big">
+      <span data-i18n="takePhoto"></span>
+      <input id="in-camera" type="file" accept="image/*" capture="environment" hidden>
+    </label>
+    <label class="btn big">
+      <span data-i18n="gallery"></span>
+      <input id="in-gallery" type="file" accept="image/*" hidden>
+    </label>
+  </div>
+
+  <div id="photo-work" class="photo-work hidden">
+    <div class="photo-bar">
+      <div id="photo-step-text"></div>
+      <small data-i18n="dragTip"></small>
+    </div>
+    <div id="ref-row" class="ref-row">
+      <select id="ref-type" aria-label="reference">
+        <option value="0.0856" data-i18n="ref_card_long"></option>
+        <option value="0.05398" data-i18n="ref_card_short"></option>
+        <option value="0.21" data-i18n="ref_a4_short"></option>
+        <option value="0.297" data-i18n="ref_a4_long"></option>
+        <option value="custom" data-i18n="ref_custom"></option>
+      </select>
+      <input id="ref-custom" class="hidden" type="number" inputmode="decimal" min="0.1" step="0.1" data-i18n-ph="customCm">
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="photo-canvas"></canvas>
+      <canvas id="loupe" class="loupe hidden"></canvas>
+    </div>
+    <div id="photo-readout" class="photo-readout"></div>
+    <div class="photo-tools">
+      <button id="ph-change" class="btn" type="button" data-i18n="changePhoto"></button>
+      <button id="ph-refback" class="btn" type="button">← <span data-i18n="changeRef"></span></button>
+      <button id="ph-undo" class="btn" type="button">↶ <span data-i18n="undo"></span></button>
+      <button id="ph-clear" class="btn" type="button">🗑 <span data-i18n="clear"></span></button>
+      <button id="ph-close" class="btn" type="button">⬠ <span data-i18n="closeShape"></span></button>
+      <button id="ph-next" class="btn pri" type="button"><span data-i18n="next"></span> →</button>
+      <button id="ph-save" class="btn pri" type="button">💾 <span data-i18n="save"></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HISTORY ================= -->
+<section id="screen-history" class="screen">
+  <header class="topbar">
+    <button class="icon-btn" type="button" data-back aria-label="Back">←</button>
+    <h2 data-i18n="history"></h2>
+    <span class="spacer"></span>
+  </header>
+  <div id="hist-list" class="hist-list"></div>
+  <input id="in-hist-photo" type="file" accept="image/*" hidden>
+</section>
+
+<!-- ================= AR OVERLAY (કેમેરા પર દેખાતાં બટન) ================= -->
+<div id="ar-overlay" class="hidden">
+  <div class="ar-top">
+    <button id="ar-exit" class="round-btn" type="button" aria-label="Exit">✕</button>
+    <div id="ar-readout" class="readout">
+      <div id="ar-main">--</div>
+      <div id="ar-sub"></div>
+    </div>
+    <button id="ar-unit" class="round-btn pill" type="button">cm</button>
+  </div>
+  <div id="ar-hint" class="ar-hint"></div>
+  <div class="ar-bottom">
+    <button id="ar-undo" class="tool-btn" type="button"><span>↶</span><small data-i18n="undo"></small></button>
+    <button id="ar-clear" class="tool-btn" type="button"><span>🗑</span><small data-i18n="clear"></small></button>
+    <button id="ar-add" class="add-btn" type="button" aria-label="Add point">＋</button>
+    <button id="ar-close" class="tool-btn" type="button"><span>⬠</span><small data-i18n="closeShape"></small></button>
+    <button id="ar-save" class="tool-btn" type="button"><span>💾</span><small data-i18n="save"></small></button>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
